@@ -52,7 +52,8 @@ export const api = {
             method: "POST",
             body: JSON.stringify(data),
         }),
-
+getDepartmentPlanning: (month) =>
+  request(`/my-department/planning?month=${encodeURIComponent(month)}`),
     getMe: () =>
         request("/me"),
 };
