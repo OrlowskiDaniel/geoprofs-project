@@ -1,31 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "./api/client";
 
-const demoAbsences = [
-  {
-    id: 1,
-    name: "Alex Morgan",
-    startDate: "2026-11-27",
-    endDate: "2026-11-28",
-    type: "Vacation",
-    status: "Approved",
-  },
-  {
-    id: 2,
-    name: "Emma Wilson",
-    startDate: "2026-11-30",
-    endDate: "2026-12-02",
-    type: "Personal leave",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    name: "James Taylor",
-    startDate: "2026-11-29",
-    endDate: "2026-11-29",
-    type: "Vacation",
-    status: "Rejected",
-  },
-];
+function currentMonth() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  return `${year}-${month}`;
+}
 
 function formatDate(date) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -37,22 +18,61 @@ function formatDate(date) {
 }
 
 export default function DepartmentPlanning() {
-  const [month, setMonth] = useState("2026-11");
+  const [month, setMonth] = useState(currentMonth);
+  const [planning, setPlanning] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadPlanning() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const result = await api.getDepartmentPlanning(month);
+
+        if (!Array.isArray(result?.absences)) {
+          throw new Error("Invalid planning data");
+        }
+
+        if (!cancelled) {
+          setPlanning(result);
+        }
+      } catch {
+        if (!cancelled) {
+          setPlanning(null);
+          setError("Could not load the planning. Please try again.");
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadPlanning();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [month, refreshCount]);
+
+  const [year, monthNumber] = month.split("-").map(Number);
   const firstDay = `${month}-01`;
-  const lastDay = new Date(
-    Number(month.slice(0, 4)),
-    Number(month.slice(5, 7)),
-    0
-  )
+  const lastDay = new Date(Date.UTC(year, monthNumber, 0))
     .toISOString()
     .slice(0, 10);
 
-  const visibleAbsences = demoAbsences.filter(
+  const visibleAbsences = (planning?.absences ?? []).filter(
     (absence) =>
-      absence.status === "Approved" &&
-      absence.startDate <= lastDay &&
-      absence.endDate >= firstDay
+      (!absence.status ||
+        absence.status === "Approved" ||
+        absence.status === "Goedgekeurd") &&
+      absence.start_date <= lastDay &&
+      absence.end_date >= firstDay
   );
 
   return (
@@ -66,50 +86,75 @@ export default function DepartmentPlanning() {
           View approved absences in your department.
         </p>
 
-        <p className="mt-6 rounded-lg bg-[#eee8ff] p-4 text-sm text-[#5330a8]">
-          Demo data — the department and absences are not loaded from the server yet.
-        </p>
+        {planning?.department && (
+          <p className="mt-5 font-semibold text-[#6335d1]">
+            Department: {planning.department}
+          </p>
+        )}
 
-        <label className="mt-8 block max-w-xs">
-          <span className="mb-2 block font-semibold text-gray-700">
-            Select month
-          </span>
-          <input
-            type="month"
-            value={month}
-            onChange={(event) => setMonth(event.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:outline-2 focus:outline-offset-2 focus:outline-[#6335d1]"
-          />
-        </label>
+        <div className="mt-8 flex flex-wrap items-end gap-4">
+          <label className="block w-full max-w-xs">
+            <span className="mb-2 block font-semibold text-gray-700">
+              Select month
+            </span>
+            <input
+              type="month"
+              value={month}
+              onChange={(event) => {
+                if (event.target.value) setMonth(event.target.value);
+              }}
+              className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:outline-2 focus:outline-offset-2 focus:outline-[#6335d1]"
+            />
+          </label>
 
-        <div className="mt-8 space-y-4">
-          {visibleAbsences.length === 0 ? (
-            <p className="rounded-xl bg-white p-6 text-gray-600">
-              No approved absences for this month.
-            </p>
-          ) : (
-            visibleAbsences.map((absence) => (
-              <article
-                key={absence.id}
-                className="rounded-xl border border-purple-100 bg-white p-5 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6"
-              >
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    {absence.name}
-                  </h2>
-                  <p className="mt-1 text-sm text-gray-600">
-                    {absence.type}
-                  </p>
-                </div>
-
-                <p className="mt-4 font-medium text-[#6335d1] sm:mt-0">
-                  {formatDate(absence.startDate)} –{" "}
-                  {formatDate(absence.endDate)}
-                </p>
-              </article>
-            ))
-          )}
+          <button
+            type="button"
+            onClick={() => setRefreshCount((count) => count + 1)}
+            disabled={loading}
+            className="cursor-pointer rounded-lg bg-[#6335d1] px-5 py-3 font-semibold text-white hover:bg-[#5330a8] disabled:opacity-50"
+          >
+            Refresh
+          </button>
         </div>
+
+        {loading ? (
+          <p role="status" className="mt-8 text-gray-600">
+            Loading planning...
+          </p>
+        ) : error ? (
+          <p role="alert" className="mt-8 rounded-xl bg-white p-6 text-red-700">
+            {error}
+          </p>
+        ) : (
+          <div className="mt-8 space-y-4">
+            {visibleAbsences.length === 0 ? (
+              <p className="rounded-xl bg-white p-6 text-gray-600">
+                No approved absences for this month.
+              </p>
+            ) : (
+              visibleAbsences.map((absence) => (
+                <article
+                  key={absence.id}
+                  className="rounded-xl border border-purple-100 bg-white p-5 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6"
+                >
+                  <div>
+                    <h2 className="text-lg font-semibold text-gray-900">
+                      {absence.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-600">
+                      {absence.type}
+                    </p>
+                  </div>
+
+                  <p className="mt-4 font-medium text-[#6335d1] sm:mt-0">
+                    {formatDate(absence.start_date)} –{" "}
+                    {formatDate(absence.end_date)}
+                  </p>
+                </article>
+              ))
+            )}
+          </div>
+        )}
       </div>
     </main>
   );
