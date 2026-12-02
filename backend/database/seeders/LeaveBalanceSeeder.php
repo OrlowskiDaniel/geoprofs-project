@@ -15,21 +15,41 @@ class LeaveBalanceSeeder extends Seeder
         $users = DB::table('users')->get();
 
         foreach ($users as $user) {
-            // 30 vacation days per year
+            // 30 vacation days per year — 2026
             DB::table('leave_balances')->insert([
                 'user_id' => $user->id,
                 'leave_type_id' => $verlofTypeId,
-                'year' => now()->year,
+                'year' => 2026,
                 'days_per_year' => 30,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
 
-            // 3 personal days per year
+            // 3 personal days per year — 2026
             DB::table('leave_balances')->insert([
                 'user_id' => $user->id,
                 'leave_type_id' => $persoonlijkTypeId,
-                'year' => now()->year,
+                'year' => 2026,
+                'days_per_year' => 3,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // 30 vacation days per year — 2027
+            DB::table('leave_balances')->insert([
+                'user_id' => $user->id,
+                'leave_type_id' => $verlofTypeId,
+                'year' => 2027,
+                'days_per_year' => 30,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            // 3 personal days per year — 2027
+            DB::table('leave_balances')->insert([
+                'user_id' => $user->id,
+                'leave_type_id' => $persoonlijkTypeId,
+                'year' => 2027,
                 'days_per_year' => 3,
                 'created_at' => now(),
                 'updated_at' => now(),

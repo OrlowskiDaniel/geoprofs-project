@@ -69,9 +69,12 @@ class LeaveRequestController extends Controller
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string',
-            'number_of_days' => 'required|integer|min:1',
             'personal_leave' => 'boolean',
         ]);
+
+        // Calculate number of days automatically from start and end date
+        $validated['number_of_days'] = \Carbon\Carbon::parse($validated['start_date'])
+            ->diffInDays(\Carbon\Carbon::parse($validated['end_date'])) + 1;
 
         $pendingStatus = LeaveStatus::where('name', 'In behandeling')->firstOrFail();
 
@@ -98,9 +101,18 @@ class LeaveRequestController extends Controller
             ...$validated,
         ]);
 
-        // Check if the request is unexpected (start date is today or tomorrow)
+        // Check if the request is unexpected based on leave type rules:
+        // - Ziekmelding: always unexpected
+        // - Verlofaanvraag: unexpected if start_date is within 2 weeks
+        // - Persoonlijke dag: unexpected if start_date is within 2 days
         $startDate = \Carbon\Carbon::parse($validated['start_date'])->startOfDay();
-        $isUnexpected = $startDate->lte(now()->addDay()->startOfDay());
+
+        $isUnexpected = match($leaveType->name) {
+            'Ziekmelding' => $startDate->gte(now()->startOfDay()),
+            'Verlofaanvraag' => $startDate->gte(now()->startOfDay()) && $startDate->lte(now()->addWeeks(2)->startOfDay()),
+            'Persoonlijke dag' => $startDate->gte(now()->startOfDay()) && $startDate->lte(now()->addDays(2)->startOfDay()),
+            default => false,
+        };
 
         if ($isUnexpected) {
             $employee = $request->user();
@@ -111,7 +123,8 @@ class LeaveRequestController extends Controller
                 ->value('manager_id');
 
             if ($managerId) {
-                $notificationType = NotificationType::where('name', 'Onvoorziene afwezigheid')->first();
+                $notificationTypeName = 'Onvoorziene afwezigheid ' . $leaveType->name;
+                $notificationType = NotificationType::where('name', $notificationTypeName)->first();
 
                 Notification::create([
                     'receiver_id' => $managerId,
