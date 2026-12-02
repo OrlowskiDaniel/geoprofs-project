@@ -8,6 +8,7 @@ use App\Http\Controllers\ManagerLeaveRequestController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PlanningController;
+use App\Http\Controllers\ExportController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth:sanctum')->group(function () {
@@ -18,6 +19,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/manager/leave-requests', [ManagerLeaveRequestController::class, 'index']);
     Route::get('/manager/notifications', [NotificationController::class, 'managerNotifications']);
     Route::get('/manager/planning', [PlanningController::class, 'index']);
+    Route::get('/manager/export', [ExportController::class, 'export']);
 
     Route::get('/leave-requests', [LeaveRequestController::class, 'index']);
     Route::get('/leave-requests/{id}', [LeaveRequestController::class, 'show']);
