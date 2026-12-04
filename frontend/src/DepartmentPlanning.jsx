@@ -32,10 +32,10 @@ export default function DepartmentPlanning() {
       setError("");
 
       try {
-        const result = await api.getDepartmentPlanning(month);
+        const result = await api.getDepartmentPlanning();
 
-        if (!Array.isArray(result?.absences)) {
-          throw new Error("Invalid planning data");
+        if (!Array.isArray(result?.leaves)) {
+          throw new Error("Invalid planning data.");
         }
 
         if (!cancelled) {
@@ -66,13 +66,11 @@ export default function DepartmentPlanning() {
     .toISOString()
     .slice(0, 10);
 
-  const visibleAbsences = (planning?.absences ?? []).filter(
-    (absence) =>
-      (!absence.status ||
-        absence.status === "Approved" ||
-        absence.status === "Goedgekeurd") &&
-      absence.start_date <= lastDay &&
-      absence.end_date >= firstDay
+  // The backend returns approved leave from the user's department.
+  const visibleLeaves = (planning?.leaves ?? []).filter(
+    (leave) =>
+      leave.start_date <= lastDay &&
+      leave.end_date >= firstDay
   );
 
   return (
@@ -86,9 +84,9 @@ export default function DepartmentPlanning() {
           View approved absences in your department.
         </p>
 
-        {planning?.department && (
+        {planning && (
           <p className="mt-5 font-semibold text-[#6335d1]">
-            Department: {planning.department}
+            Department size: {planning.departmentSize} people
           </p>
         )}
 
@@ -127,28 +125,22 @@ export default function DepartmentPlanning() {
           </p>
         ) : (
           <div className="mt-8 space-y-4">
-            {visibleAbsences.length === 0 ? (
+            {visibleLeaves.length === 0 ? (
               <p className="rounded-xl bg-white p-6 text-gray-600">
                 No approved absences for this month.
               </p>
             ) : (
-              visibleAbsences.map((absence) => (
+              visibleLeaves.map((leave) => (
                 <article
-                  key={absence.id}
+                  key={leave.id}
                   className="rounded-xl border border-purple-100 bg-white p-5 shadow-sm sm:flex sm:items-center sm:justify-between sm:gap-6"
                 >
-                  <div>
-                    <h2 className="text-lg font-semibold text-gray-900">
-                      {absence.name}
-                    </h2>
-                    <p className="mt-1 text-sm text-gray-600">
-                      {absence.type}
-                    </p>
-                  </div>
-
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    Approved absence
+                  </h2>
                   <p className="mt-4 font-medium text-[#6335d1] sm:mt-0">
-                    {formatDate(absence.start_date)} –{" "}
-                    {formatDate(absence.end_date)}
+                    {formatDate(leave.start_date)} –{" "}
+                    {formatDate(leave.end_date)}
                   </p>
                 </article>
               ))

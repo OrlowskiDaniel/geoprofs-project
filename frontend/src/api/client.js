@@ -37,23 +37,31 @@ export const api = {
 
     logout: () =>
         request("/logout", { method: "POST" }),
-
+changePassword: (currentPassword, newPassword, confirmation) =>
+    request("/change-password", {
+        method: "POST",
+        body: JSON.stringify({
+            current_password: currentPassword,
+            new_password: newPassword,
+            new_password_confirmation: confirmation,
+        }),
+    }),
     getLeaveTypes: () =>
         request("/leave-types"),
 
     getLeaveRequests: () =>
         request("/leave-requests"),
 
-    getLeaveBalance: () =>
-        request("/leave-balance"),
+   getLeaveBalance: () =>
+       request("/leave-balance/me"),
 
     createLeaveRequest: (data) =>
         request("/leave-requests", {
             method: "POST",
             body: JSON.stringify(data),
         }),
-getDepartmentPlanning: (month) =>
-  request(`/my-department/planning?month=${encodeURIComponent(month)}`),
+getDepartmentPlanning: () =>
+  request("/departmentLeaves"),
     getMe: () =>
         request("/me"),
 };

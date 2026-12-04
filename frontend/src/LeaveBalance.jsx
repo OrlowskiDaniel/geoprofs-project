@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "./api/client";
 
 export default function LeaveBalance() {
-  const [balance, setBalance] = useState(null);
+  const [balances, setBalances] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
@@ -17,24 +17,22 @@ export default function LeaveBalance() {
       try {
         const result = await api.getLeaveBalance();
 
-        if (!cancelled) {
-          if (
-            result?.total_days == null ||
-            result?.approved_days == null ||
-            result?.remaining_days == null
-          ) {
-            throw new Error("Balance data is unavailable.");
-          }
+        if (!Array.isArray(result)) {
+          throw new Error("Invalid balance data.");
+        }
 
-          setBalance(result);
+        if (!cancelled) {
+          setBalances(result);
         }
       } catch {
         if (!cancelled) {
-          setBalance(null);
+          setBalances([]);
           setError("Could not load your leave balance. Please try again.");
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
 
@@ -51,6 +49,7 @@ export default function LeaveBalance() {
         <h1 className="text-4xl font-semibold text-[#6335d1]">
           My leave balance
         </h1>
+
         <p className="mt-3 text-gray-600">
           See how many leave days you have left.
         </p>
@@ -70,44 +69,35 @@ export default function LeaveBalance() {
               Try again
             </button>
           </div>
+        ) : balances.length === 0 ? (
+          <p role="status" className="mt-8 rounded-xl bg-white p-6 text-gray-600">
+            No leave balance was found for this year.
+          </p>
         ) : (
           <>
             <p className="mt-8 text-sm text-gray-600">
-              Year: {balance.year}
+              Year: {balances[0].year}
             </p>
 
             <div className="mt-4 grid gap-5 sm:grid-cols-3">
-              <div className="rounded-xl border border-purple-100 bg-white p-6 shadow-sm">
-                <h2 className="text-sm font-semibold text-gray-600">
-                  Total days
-                </h2>
-                <p className="mt-3 text-3xl font-bold text-[#6335d1]">
-                  {balance.total_days}
-                </p>
-              </div>
-
-              <div className="rounded-xl border border-purple-100 bg-white p-6 shadow-sm">
-                <h2 className="text-sm font-semibold text-gray-600">
-                  Approved days used
-                </h2>
-                <p className="mt-3 text-3xl font-bold text-[#6335d1]">
-                  {balance.approved_days}
-                </p>
-              </div>
-
-              <div className="rounded-xl bg-[#6335d1] p-6 text-white shadow-sm">
-                <h2 className="text-sm font-semibold">
-                  Remaining days
-                </h2>
-                <p className="mt-3 text-3xl font-bold">
-                  {balance.remaining_days}
-                </p>
-              </div>
+              {balances.map((balance) => (
+                <div
+                  key={balance.id}
+                  className="rounded-xl bg-[#6335d1] p-6 text-white shadow-sm"
+                >
+                  <h2 className="text-sm font-semibold">
+                    {balance.leave_type?.name ??
+                      `Leave type ${balance.leave_type_id}`}
+                  </h2>
+                  <p className="mt-3 text-3xl font-bold">
+                    {balance.days_per_year}
+                  </p>
+                  <p className="mt-1 text-sm text-white/80">
+                    Days remaining
+                  </p>
+                </div>
+              ))}
             </div>
-
-            <p className="mt-6 text-sm text-gray-600">
-              Rejected requests do not reduce your balance.
-            </p>
           </>
         )}
       </div>
