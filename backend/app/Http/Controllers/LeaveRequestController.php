@@ -206,6 +206,11 @@ class LeaveRequestController extends Controller
             ]);
 
             if ($statusChanged) {
+                // Mark reminder as read when request is approved or rejected
+                Notification::where('leave_request_id', $leaveRequest->id)
+                    ->whereHas('notificationType', fn($q) => $q->where('name', 'Herinnering'))
+                    ->update(['is_read' => true]);
+
                 $notificationType = NotificationType::where('name', $validated['status'])->first();
 
                 Notification::create([
@@ -280,7 +285,7 @@ class LeaveRequestController extends Controller
         $isManager = false;
         $token = $request->bearerToken();
         $accessToken = PersonalAccessToken::findToken($token);
-        
+
         if (!$accessToken) {
             return response()->json(['message' => 'Invalid token'], 401);
         }
