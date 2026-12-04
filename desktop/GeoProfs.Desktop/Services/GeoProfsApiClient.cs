@@ -153,6 +153,34 @@ namespace GeoProfs.Desktop.Services
             await EnsureSuccessAsync(response);
         }
 
+        public async Task<StaffingPlanningResponse> GetPlanningAsync(DateTime date, DateTime? dateEnd = null)
+        {
+            var query =
+                $"manager/planning?date={Uri.EscapeDataString(date.ToString("yyyy-MM-dd"))}";
+
+            if (dateEnd.HasValue)
+            {
+                query +=
+                    $"&date_end={Uri.EscapeDataString(dateEnd.Value.ToString("yyyy-MM-dd"))}";
+            }
+
+            using var response = await _http.GetAsync(query);
+
+            await EnsureSuccessAsync(response);
+
+            var result =
+                await response.Content.ReadFromJsonAsync<StaffingPlanningResponse>(
+                    _jsonOptions);
+
+            if (result == null)
+            {
+                throw new ApiException(
+                    "Planning response was empty or invalid.", 0);
+            }
+
+            return result;
+        }
+
 
         /// <summary>
         /// Rejects a leave request
@@ -193,6 +221,29 @@ namespace GeoProfs.Desktop.Services
             await EnsureSuccessAsync(response);
         }
 
+        public async Task<List<Notification>> GetManagerNotificationsAsync()
+        {
+            using var response = await _http.GetAsync("manager/notifications");
+            await EnsureSuccessAsync(response);
+
+            var result = await response.Content.ReadFromJsonAsync<List<Notification>>(_jsonOptions);
+            return result ?? new List<Notification>();
+        }
+
+        public async Task<Notification> MarkNotificationAsReadAsync(int id)
+        {
+            using var response = await _http.PutAsJsonAsync(
+                $"notifications/{id}/read",
+                new { }
+            );
+            await EnsureSuccessAsync(response);
+
+            var result = await response.Content.ReadFromJsonAsync<Notification>(_jsonOptions);
+            return result ?? throw new ApiException(
+                "Mark-as-read response was empty or invalid.",
+                (int)response.StatusCode
+            );
+        }
 
 
         private static async Task EnsureSuccessAsync(
