@@ -52,8 +52,13 @@ changePassword: (currentPassword, newPassword, confirmation) =>
     getLeaveRequests: () =>
         request("/leave-requests"),
 
+<<<<<<< Updated upstream
    getLeaveBalance: () =>
        request("/leave-balance/me"),
+=======
+    getLeaveBalance: () =>
+        request("/leave-balance/me"),
+>>>>>>> Stashed changes
 
     createLeaveRequest: (data) =>
         request("/leave-requests", {
