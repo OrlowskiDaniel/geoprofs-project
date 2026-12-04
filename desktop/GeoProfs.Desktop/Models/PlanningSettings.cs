@@ -11,8 +11,8 @@ namespace GeoProfs.Desktop.Models
 {
     public class PlanningSettings : ViewModelBase
     {
-        private int _notEnoughMax = 6;
-        private int _okayMax = 8;
+        private int _notEnoughMax = 9;
+        private int _okayMax = 11;
 
         public int NotEnoughMax
         {

@@ -20,13 +20,33 @@ namespace GeoProfs.Desktop.Views
     /// </summary>
     public partial class LoginWindow : Window
     {
+        private bool _loginInProgress;
+
         public LoginWindow()
         {
             InitializeComponent();
+            Closing += LoginWindow_Closing;
         }
+
+        private void LoginWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (_loginInProgress)
+            {
+                e.Cancel = true;
+            }
+        }
+
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
-            if (DataContext is ViewModels.LoginViewModel viewModel)
+            if (_loginInProgress || DataContext is not ViewModels.LoginViewModel viewModel)
+            {
+                return;
+            }
+
+            _loginInProgress = true;
+            LoginButton.IsEnabled = false;
+
+            try
             {
                 viewModel.Password = PasswordInput.Password;
 
@@ -34,9 +54,14 @@ namespace GeoProfs.Desktop.Views
 
                 if (success)
                 {
+                    _loginInProgress = false;
                     DialogResult = true;
-                    Close();
                 }
+            }
+            finally
+            {
+                _loginInProgress = false;
+                LoginButton.IsEnabled = true;
             }
         }
     }

@@ -57,7 +57,8 @@
                            Margin="0,0,0,10"/>
 
                 <!-- Login -->
-                <Button Content="Sign in"
+                <Button x:Name="LoginButton"
+                        Content="Sign in"
                         Height="40"
                         Background="#6264A7"
                         Foreground="White"
