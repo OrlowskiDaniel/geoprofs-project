@@ -10,63 +10,62 @@ export function clearToken() {
 }
 
 async function request(path, options = {}) {
-    const token = localStorage.getItem("token");
+  const token = localStorage.getItem("token");
 
-    const res = await fetch(`${BASE_URL}${path}`, {
-        headers: {
-            "Content-Type": "application/json",
-            ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            ...options.headers,
-        },
-        ...options,
-    });
+  const res = await fetch(`${BASE_URL}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...options.headers,
+    },
+    ...options,
+  });
 
-    if (!res.ok) {
-        throw new Error(`API error ${res.status}: ${await res.text()}`);
-    }
+  if (!res.ok) {
+    throw new Error(`API error ${res.status}: ${await res.text()}`);
+  }
 
-    return res.json();
+  return res.json();
 }
 
 export const api = {
-    login: (email, password) =>
-        request("/login", {
-            method: "POST",
-            body: JSON.stringify({ email, password }),
-        }),
-
-    logout: () =>
-        request("/logout", { method: "POST" }),
-changePassword: (currentPassword, newPassword, confirmation) =>
-    request("/change-password", {
-        method: "POST",
-        body: JSON.stringify({
-            current_password: currentPassword,
-            new_password: newPassword,
-            new_password_confirmation: confirmation,
-        }),
+  login: (email, password) =>
+    request("/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
     }),
-    getLeaveTypes: () =>
-        request("/leave-types"),
 
-    getLeaveRequests: () =>
-        request("/leave-requests"),
+  logout: () =>
+    request("/logout", { method: "POST" }),
 
-<<<<<<< Updated upstream
-   getLeaveBalance: () =>
-       request("/leave-balance/me"),
-=======
-    getLeaveBalance: () =>
-        request("/leave-balance/me"),
->>>>>>> Stashed changes
+  changePassword: (currentPassword, newPassword, confirmation) =>
+    request("/change-password", {
+      method: "POST",
+      body: JSON.stringify({
+        current_password: currentPassword,
+        new_password: newPassword,
+        new_password_confirmation: confirmation,
+      }),
+    }),
 
-    createLeaveRequest: (data) =>
-        request("/leave-requests", {
-            method: "POST",
-            body: JSON.stringify(data),
-        }),
-getDepartmentPlanning: () =>
-  request("/departmentLeaves"),
-    getMe: () =>
-        request("/me"),
+  getLeaveTypes: () =>
+    request("/leave-types"),
+
+  getLeaveRequests: () =>
+    request("/leave-requests"),
+
+  getLeaveBalance: () =>
+    request("/leave-balance/me"),
+
+  createLeaveRequest: (data) =>
+    request("/leave-requests", {
+      method: "POST",
+      body: JSON.stringify(data),
+    }),
+
+  getDepartmentPlanning: () =>
+    request("/departmentLeaves"),
+
+  getMe: () =>
+    request("/me"),
 };
