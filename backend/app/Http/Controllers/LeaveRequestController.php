@@ -293,9 +293,10 @@ class LeaveRequestController extends Controller
         $users = count(User::where('department_id', $departmentId)->get());
 
         if($isManager){
-            $leaveRequest = LeaveRequest::whereHas('user', function ($query) use ($departmentId) {
-                $query->where('department_id', $departmentId);
-            })->where('status_id', 2)->get();
+            $leaveRequest = LeaveRequest::with(['user', 'leaveType'])
+                ->whereHas('user', function ($query) use ($departmentId) {
+                    $query->where('department_id', $departmentId);
+                })->where('status_id', 2)->get();
 
             return response()->json([
                 'departmentSize' => $users,
