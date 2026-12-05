@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace GeoProfs.Desktop.Models
 {
@@ -28,6 +29,7 @@ namespace GeoProfs.Desktop.Models
     {
         public DateTime Date { get; set; }
 
+        [JsonPropertyName("total_employees")]
         public int TotalEmployees { get; set; }
 
         public int Present { get; set; }

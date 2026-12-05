@@ -17,19 +17,6 @@ namespace GeoProfs.Desktop.ViewModels
         private readonly IGeoProfsApiClient _apiClient;
         private DateTime _currentMonth;
         private readonly PlanningSettings _planningSettings;
-        private StaffingPlanningResponse? _planningSummary;
-        public StaffingPlanningResponse? PlanningSummary
-        {
-            get => _planningSummary;
-            private set => SetProperty(ref _planningSummary, value);
-        }
-
-        private bool _isLoading;
-        public bool IsLoading
-        {
-            get => _isLoading;
-            private set => SetProperty(ref _isLoading, value);
-        }
 
         private string _planningError = "";
         public string PlanningError
@@ -104,7 +91,7 @@ namespace GeoProfs.Desktop.ViewModels
                 new RelayCommand(day => SelectDay(day as DayModel));
 
             GenerateCalendar();
-            _ = LoadPlanningSummaryAsync();
+            _ = LoadPlanningDataAsync();
         }
 
         private void ChangeMonth(int amount)
@@ -114,14 +101,12 @@ namespace GeoProfs.Desktop.ViewModels
             SelectedDay = null;
 
             GenerateCalendar();
-            _ = LoadPlanningSummaryAsync();
+            _ = LoadPlanningDataAsync();
         }
 
-        private async Task LoadPlanningSummaryAsync()
+        private async Task LoadPlanningDataAsync()
         {
-            IsLoading = true;
             PlanningError = "";
-            PlanningSummary = null;
 
             try
             {
@@ -136,8 +121,6 @@ namespace GeoProfs.Desktop.ViewModels
                     monthEnd
                 );
 
-                PlanningSummary = result;
-
                 // Update each calendar day
                 foreach (var dailyData in result.Days)
                 {
@@ -150,6 +133,7 @@ namespace GeoProfs.Desktop.ViewModels
                         continue;
 
                     calendarDay.EmployeeCount = dailyData.Present;
+                    calendarDay.TotalEmployeeCount = dailyData.TotalEmployees;
                     calendarDay.AbsentCount = dailyData.Absent;
 
                     calendarDay.Status = GetStaffingStatus(
@@ -171,11 +155,8 @@ namespace GeoProfs.Desktop.ViewModels
                 PlanningError =
                     $"An unexpected error occurred: {ex.Message}";
             }
-            finally
-            {
-                IsLoading = false;
-            }
         }
+
         private StaffingStatus GetStaffingStatus(int present)
         {
             if (present <= _planningSettings.NotEnoughMax)
@@ -217,6 +198,7 @@ namespace GeoProfs.Desktop.ViewModels
                     IsToday = date.Date == DateTime.Today,
 
                     EmployeeCount = null,
+                    TotalEmployeeCount = null,
                     Status = StaffingStatus.None
                 });
             }
