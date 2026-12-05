@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace GeoProfs.Desktop.Models
 {
@@ -28,6 +29,7 @@ namespace GeoProfs.Desktop.Models
     {
         public DateTime Date { get; set; }
 
+        [JsonPropertyName("total_employees")]
         public int TotalEmployees { get; set; }
 
         public int Present { get; set; }
@@ -37,5 +39,21 @@ namespace GeoProfs.Desktop.Models
         public int MinimumPresence { get; set; }
 
         public bool MinimumMet { get; set; }
+
+        [JsonPropertyName("absent_employees")]
+        public List<AbsentEmployee> AbsentEmployees { get; set; } = new();
+    }
+
+    public class AbsentEmployee
+    {
+        public int Id { get; set; }
+
+        [JsonPropertyName("first_name")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [JsonPropertyName("last_name")]
+        public string LastName { get; set; } = string.Empty;
+
+        public string DisplayName => $"{FirstName} {LastName}".Trim();
     }
 }

@@ -14,7 +14,11 @@
         <DataTemplate DataType="{x:Type vm:NotificationsViewModel}">
             <views:NotificationsView />
         </DataTemplate>
-        
+
+        <DataTemplate DataType="{x:Type vm:OverviewViewModel}">
+            <views:OverviewView />
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type vm:ApprovalsViewModel}">
             <views:ApprovalsView />
         </DataTemplate>

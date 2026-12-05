@@ -71,6 +71,16 @@ namespace GeoProfs.Desktop.ViewModels
         private async Task ApproveAsync(LeaveRequest? request)
         {
             if (request is null) return;
+
+            var message = $"Approve leave request for {request.EmployeeName} " +
+                          $"({request.StartDate:dd MMM yyyy} to {request.EndDate:dd MMM yyyy})?";
+            var owner = Application.Current?.MainWindow;
+            var result = owner is not null
+                ? MessageBox.Show(owner, message, "Confirm approval", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No)
+                : MessageBox.Show(message, "Confirm approval", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+
+            if (result != MessageBoxResult.Yes) return;
+
             await HandleDecisionAsync(request, () => _apiClient.ApproveAsync(request.Id));
         }
 
