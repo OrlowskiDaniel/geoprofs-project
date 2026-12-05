@@ -6,88 +6,306 @@
              xmlns:local="clr-namespace:GeoProfs.Desktop.Views"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="700">
-    <Grid Margin="16">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/> 
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+    <Grid Margin="16" Background="#F5F6F8">
+        <Border Background="White"
+                BorderBrush="#E5E7EB"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-            <TextBlock Grid.Column="0" Text="Pending leave requests" FontSize="18" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <Border Grid.Column="0"
+                            Width="44"
+                            Height="44"
+                            Margin="0,0,12,0"
+                            Background="#F1F3F5"
+                            CornerRadius="8">
+                        <TextBlock Text="&#xE8D4;"
+                                   FontFamily="Segoe MDL2 Assets"
+                                   FontSize="20"
+                                   Foreground="#596579"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,0,4" />
+                    </Border>
 
-            <Button Grid.Column="1" 
-                    Content="Approve Selected" 
-                    Command="{Binding ApproveAllCommand}"
-                    Background="#2ECC71" 
-                    Foreground="White" 
-                    FontWeight="SemiBold"
-                    Padding="12,6" 
-                    BorderThickness="0"/>
-        </Grid>
-        
-        <!-- loading indicator -->
-        <TextBlock Grid.Row="1"
-           Text="Loading..."
-           Foreground="Gray"
-           Visibility="{Binding IsLoading,
-               Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <TextBlock Grid.Column="1"
+                               Text="Pending leave requests"
+                               FontSize="22"
+                               FontWeight="Bold"
+                               Foreground="#1B273B"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
 
+                    <Button Grid.Column="2"
+                            Command="{Binding ApproveAllCommand}"
+                            Background="#20BF8F"
+                            Foreground="White"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Padding="11,8"
+                            BorderThickness="0"
+                            Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="ButtonBorder"
+                                        Background="{TemplateBinding Background}"
+                                        CornerRadius="8"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="ButtonBorder" Property="Background" Value="#18A97D" />
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.55" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE73E;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="13"
+                                       Margin="0,0,6,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Approve Selected" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
 
-        <!-- Error banner for ErrorMessage -->
-        <TextBlock Grid.Row="1" Text="{Binding ErrorMessage}" Foreground="Red" TextWrapping="Wrap"
-                   Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}" />
+                <Border Grid.Row="1" Height="1" Background="#E7EDF7" Margin="0,0,0,14" />
 
-        <DataGrid Grid.Row="2"
-                  ItemsSource="{Binding PendingApprovals}"
-                  AutoGenerateColumns="False"
-                  CanUserAddRows="False"
-                  CanUserDeleteRows="False"
-                  IsReadOnly="True"
-                  HeadersVisibility="Column"
-                  GridLinesVisibility="Horizontal"
-                  Margin="0,8,0,0">
-            <DataGrid.Columns>
-                <!-- CheckBox -->
-                <DataGridTemplateColumn Width="Auto" IsReadOnly="False">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                                      HorizontalAlignment="Center" 
-                                      VerticalAlignment="Center"/>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
+                <StackPanel Grid.Row="2" Margin="0,0,0,14">
+                    <StackPanel Orientation="Horizontal"
+                                Margin="4,0,0,10"
+                                Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <ProgressBar Width="24"
+                                     Height="6"
+                                     Margin="0,0,12,0"
+                                     IsIndeterminate="True"
+                                     Foreground="#438CF5"
+                                     Background="#EAF1FD"
+                                     BorderThickness="0"
+                                     VerticalAlignment="Center" />
+                        <TextBlock Text="Loading..."
+                                   Foreground="#63718A"
+                                   FontSize="14"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
 
-                <DataGridTextColumn Header="Employee" Binding="{Binding EmployeeName}" Width="1.4*" />
-                <DataGridTextColumn Header="Start" Binding="{Binding StartDate, StringFormat=d}" Width="*" />
-                <DataGridTextColumn Header="End" Binding="{Binding EndDate, StringFormat=d}" Width="*" />
-                <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="1.6*" />
-                <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*" />
+                    <Border Padding="12,10"
+                            Background="#FDE8E8"
+                            BorderBrush="#FFD2D2"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE783;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       Foreground="#D9363E"
+                                       FontSize="16"
+                                       Margin="0,0,10,0"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       Foreground="#C92D35"
+                                       FontSize="14"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
 
-                <DataGridTemplateColumn Header="Actions" Width="1.4*">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal">
-                                <Button Content="Approve" Margin="0,2,6,2" Padding="8,2"
-                                        Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" />
-                                <Button Content="Reject" Margin="0,2,0,2" Padding="8,2"
-                                        Command="{Binding DataContext.RejectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
+                <Border Grid.Row="3"
+                        BorderBrush="#DFE7F5"
+                        BorderThickness="1"
+                        CornerRadius="12">
+                    <DataGrid ItemsSource="{Binding PendingApprovals}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="True"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="None"
+                              Background="White"
+                              BorderThickness="0"
+                              RowHeaderWidth="0"
+                              ColumnHeaderHeight="46"
+                              RowHeight="54"
+                              HorizontalGridLinesBrush="#E8EDF6"
+                              VerticalGridLinesBrush="#E8EDF6"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+                        <DataGrid.Resources>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#F4F5F7" />
+                                <Setter Property="Foreground" Value="#5B6981" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Padding" Value="8,0" />
+                                <Setter Property="BorderBrush" Value="#E3EAF5" />
+                                <Setter Property="BorderThickness" Value="0,0,1,0" />
+                                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                            </Style>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Padding" Value="6,0" />
+                                <Setter Property="BorderBrush" Value="#E8EDF6" />
+                                <Setter Property="BorderThickness" Value="0,0,1,1" />
+                                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                                <Setter Property="VerticalContentAlignment" Value="Center" />
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="White" />
+                                        <Setter Property="Foreground" Value="#26344A" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                            <Style x:Key="CenteredCellText" TargetType="TextBlock">
+                                <Setter Property="HorizontalAlignment" Value="Center" />
+                                <Setter Property="TextAlignment" Value="Center" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                            </Style>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="White" />
+                                <Setter Property="Foreground" Value="#26344A" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#F7F9FD" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                            <Style x:Key="RowActionButton" TargetType="Button">
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="FontSize" Value="11" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                                <Setter Property="Padding" Value="4" />
+                                <Setter Property="Margin" Value="5" />
+                                <Setter Property="Cursor" Value="Hand" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="ActionBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="9"
+                                                    Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center"
+                                                                  VerticalAlignment="Center" />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="ActionBorder" Property="Opacity" Value="0.82" />
+                                                </Trigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="ActionBorder" Property="Opacity" Value="0.55" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.Resources>
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="56" IsReadOnly="False">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
 
-                <DataGridTextColumn Header="Requested at" Binding="{Binding RequestedAt, StringFormat=d}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
+                            <DataGridTextColumn Header="Employee" Binding="{Binding EmployeeName}" Width="1.25*" ElementStyle="{StaticResource CenteredCellText}" />
+                            <DataGridTextColumn Header="Start" Binding="{Binding StartDate, StringFormat={}{0:dd MMM yyyy}}" Width="1.05*" ElementStyle="{StaticResource CenteredCellText}" />
+                            <DataGridTextColumn Header="End" Binding="{Binding EndDate, StringFormat={}{0:dd MMM yyyy}}" Width="1.05*" ElementStyle="{StaticResource CenteredCellText}" />
+                            <DataGridTextColumn Header="Reason" Binding="{Binding Reason}" Width="1.25*" ElementStyle="{StaticResource CenteredCellText}" />
 
+                            <DataGridTemplateColumn Header="Status" Width="1.2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#FFF1D8" CornerRadius="12" Padding="6,3"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE823;"
+                                                           FontFamily="Segoe MDL2 Assets"
+                                                           Foreground="#C87912"
+                                                           FontSize="11"
+                                                           Margin="0,0,5,0"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding Status}"
+                                                           Foreground="#A9630D"
+                                                           FontSize="11"
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTemplateColumn Header="Actions" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="4,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Button Grid.Column="0"
+                                                    Margin="0,10,8,10"
+                                                    HorizontalAlignment="Stretch"
+                                                    Background="#D1F3E4"
+                                                    Foreground="#168253"
+                                                    Style="{StaticResource RowActionButton}"
+                                                    Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,0,5,0" />
+                                                    <TextBlock Text="Approve" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Grid.Column="1"
+                                                    Margin="4,10,0,10"
+                                                    HorizontalAlignment="Stretch"
+                                                    Background="#FDE0E1"
+                                                    Foreground="#C92D35"
+                                                    Style="{StaticResource RowActionButton}"
+                                                    Command="{Binding DataContext.RejectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="0,0,5,0" />
+                                                    <TextBlock Text="Reject" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Requested at" Binding="{Binding RequestedAt, StringFormat={}{0:dd MMM yyyy}}" Width="1.05*" ElementStyle="{StaticResource CenteredCellText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Border>
     </Grid>
 </UserControl>
