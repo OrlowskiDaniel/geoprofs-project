@@ -18,8 +18,14 @@ namespace GeoProfs.Desktop.Services
         // POST /api/auth/login
         Task<LoginResponse> LoginAsync(string username, string password);
 
-        // GET /api/approvals/pending
+        // GET /api/manager/leave-requests
         Task<List<LeaveRequest>> GetPendingApprovalsAsync();
+
+        // GET /api/departmentLeaves
+        Task<DepartmentLeavesResponse> GetDepartmentLeavesAsync();
+
+        // GET /api/leave-types
+        Task<List<LeaveRequestType>> GetLeaveTypesAsync();
 
         // POST /api/approvals/{id}/approve
         Task ApproveAsync(int id);
