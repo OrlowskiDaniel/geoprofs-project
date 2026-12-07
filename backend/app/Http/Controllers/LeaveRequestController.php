@@ -176,14 +176,26 @@ class LeaveRequestController extends Controller
             ->pluck('id');
 
         if (!in_array($manager->role_id, $managerRole->toArray())) {
-            return response()->json(['message' => 'Geen toegang'], 403);
+            return response()->json(['message' => 'Geen toegang'], 401);
+        }
+
+        $leaveRequest = LeaveRequest::where('id', $id)->firstOrFail();
+        $userId = $leaveRequest->user_id;
+        $user = DB::table('users')->where('id', $userId)->first();
+        $managerDepartment = $request->user()->department_id;
+
+        //Check if leave request is in behandeling
+        if($leaveRequest->status_id != 1){
+            return response()->json(
+                "Leave request is niet behandeling."
+            );
         }
 
         // Only allow a manager to review requests from their department
-        $leaveRequest = LeaveRequest::with(['status', 'leaveType'])->whereHas('user', function ($query) use ($manager) {
-            $query->where('department_id', $manager->department_id);
-        })->findOrFail($id);
-
+        if($user->department_id != $managerDepartment){
+            return response()->json(['message' => 'Niet correcte department'], 401);
+        }
+        
         // Prevent a manager from approving or rejecting their own request
         if ($leaveRequest->user_id === $manager->id) {
             return response()->json([
