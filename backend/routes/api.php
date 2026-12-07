@@ -41,6 +41,11 @@ Route::middleware('auth:sanctum')->post(
 );
 
 Route::middleware('auth:sanctum')->post(
+    '/AcceptMultipleLeaveRequest',
+    [LeaveRequestController::class, 'AcceptMultipleLeaveRequest']
+);
+
+Route::middleware('auth:sanctum')->post(
     '/change-password',
     [AuthController::class, 'changePassword']
 );

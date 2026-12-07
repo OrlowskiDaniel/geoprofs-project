@@ -324,4 +324,59 @@ class LeaveRequestController extends Controller
             ]);
         }
     }
+
+    public function AcceptMultipleLeaveRequest(Request $request)
+    {
+        $leaveRequests = $request->leaveRequestIDs;
+        $manager = $request->user();
+        
+        foreach ($leaveRequests as $key => $value) {
+            $leaveRequest = LeaveRequest::where('id', $value)->firstOrFail();
+            $userId = $leaveRequest->user_id;
+            $user = DB::table('users')->where('id', $userId)->first();
+
+            //Check if leave request is in behandeling
+            if($leaveRequest->status_id != 1){
+                continue;
+            }
+            // Only allow a manager to review requests from their department
+            if($user->department_id != $manager->department_id){
+                continue;
+            }
+            // Prevent a manager from approving or rejecting their own request
+            if ($leaveRequest->user_id === $manager->id) {
+                continue;
+            }
+
+            // Update
+            DB::transaction(function () use ($leaveRequest , $manager) {
+                $leaveRequest->update([
+                    'status_id' => 2,
+                    'rejection_reason' => null,
+                    'reviewed_by' => $manager->id,
+                    'reviewed_at' => now(),
+                ]);
+
+                $notificationType = NotificationType::where('name', "Goedgekeurd")->first();
+
+                Notification::create([
+                    'receiver_id' => $leaveRequest->user_id,
+                    'leave_request_id' => $leaveRequest->id,
+                    'notification_type_id' => $notificationType->id,
+                    'message' => 'Je verlofaanvraag is ' . strtolower("Goedgekeurd") . '.',
+                    'is_read' => false,
+                ]);
+
+                $year = \Carbon\Carbon::parse($leaveRequest->start_date)->year;
+                LeaveBalance::where('user_id', $leaveRequest->user_id)
+                    ->where('leave_type_id', $leaveRequest->leave_type_id)
+                    ->where('year', $year)
+                    ->decrement('days_per_year', $leaveRequest->number_of_days);
+            });
+        }
+
+        return response()->json([
+            "leaveRequests" => $leaveRequests,
+        ]);
+    }
 }
