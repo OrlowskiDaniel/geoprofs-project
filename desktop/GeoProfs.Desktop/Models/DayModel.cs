@@ -7,6 +7,7 @@ namespace GeoProfs.Desktop.Models
     {
         private DateTime? _date;
         private int? _employeeCount;
+        private int? _totalEmployeeCount;
         private int? _absentCount;
         private StaffingStatus _status;
         private bool _isCurrentMonth;
@@ -31,6 +32,12 @@ namespace GeoProfs.Desktop.Models
         {
             get => _employeeCount;
             set => SetProperty(ref _employeeCount, value);
+        }
+
+        public int? TotalEmployeeCount
+        {
+            get => _totalEmployeeCount;
+            set => SetProperty(ref _totalEmployeeCount, value);
         }
 
         public int? AbsentCount
