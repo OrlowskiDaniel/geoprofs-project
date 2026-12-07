@@ -329,6 +329,9 @@ class LeaveRequestController extends Controller
     {
         $leaveRequests = $request->leaveRequestIDs;
         $manager = $request->user();
+
+        $accepted = [];
+        $failed = [];
         
         foreach ($leaveRequests as $key => $value) {
             $leaveRequest = LeaveRequest::where('id', $value)->firstOrFail();
@@ -337,14 +340,17 @@ class LeaveRequestController extends Controller
 
             //Check if leave request is in behandeling
             if($leaveRequest->status_id != 1){
+                $failed[] = $leaveRequest;
                 continue;
             }
             // Only allow a manager to review requests from their department
             if($user->department_id != $manager->department_id){
+                $failed[] = $leaveRequest;
                 continue;
             }
             // Prevent a manager from approving or rejecting their own request
             if ($leaveRequest->user_id === $manager->id) {
+                $failed[] = $leaveRequest;
                 continue;
             }
 
@@ -373,10 +379,13 @@ class LeaveRequestController extends Controller
                     ->where('year', $year)
                     ->decrement('days_per_year', $leaveRequest->number_of_days);
             });
+
+            $accepted[] = $leaveRequest;
         }
 
         return response()->json([
-            "leaveRequests" => $leaveRequests,
+            "Accepted" => $accepted,
+            "Failed to accept" => $failed
         ]);
     }
 }
