@@ -51,6 +51,9 @@ namespace GeoProfs.Desktop.ViewModels
 
             switch (section)
             {
+                case "Overview":
+                    CurrentView = new OverviewViewModel(_apiClient, NotificationState);
+                    break;
                 case "Requests":
                     CurrentView = new ApprovalsViewModel(_apiClient);
                     break;

@@ -113,8 +113,8 @@ namespace GeoProfs.Desktop.Services
         }
 
         /// <summary>
-        /// Gets pending leave requests
-        /// GET /api/approvals/pending
+        /// Gets pending leave requests for the manager's department.
+        /// GET /api/manager/leave-requests
         /// </summary>
         public async Task<List<LeaveRequest>> GetPendingApprovalsAsync()
         {
@@ -130,6 +130,30 @@ namespace GeoProfs.Desktop.Services
                 );
 
             return result ?? new List<LeaveRequest>();
+        }
+
+        public async Task<DepartmentLeavesResponse> GetDepartmentLeavesAsync()
+        {
+            using var response = await _http.GetAsync("departmentLeaves");
+            await EnsureSuccessAsync(response);
+
+            var result = await response.Content.ReadFromJsonAsync<DepartmentLeavesResponse>(_jsonOptions);
+            return result ?? throw new ApiException(
+                "Department leave response was empty or invalid.",
+                (int)response.StatusCode
+            );
+        }
+
+        public async Task<List<LeaveRequestType>> GetLeaveTypesAsync()
+        {
+            using var response = await _http.GetAsync("leave-types");
+            await EnsureSuccessAsync(response);
+
+            var result = await response.Content.ReadFromJsonAsync<List<LeaveRequestType>>(_jsonOptions);
+            return result ?? throw new ApiException(
+                "Leave type response was empty or invalid.",
+                (int)response.StatusCode
+            );
         }
 
         // Configure these IDs to match your leave_statuses table.
