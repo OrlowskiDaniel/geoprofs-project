@@ -176,14 +176,26 @@ class LeaveRequestController extends Controller
             ->pluck('id');
 
         if (!in_array($manager->role_id, $managerRole->toArray())) {
-            return response()->json(['message' => 'Geen toegang'], 403);
+            return response()->json(['message' => 'Geen toegang'], 401);
+        }
+
+        $leaveRequest = LeaveRequest::where('id', $id)->firstOrFail();
+        $userId = $leaveRequest->user_id;
+        $user = DB::table('users')->where('id', $userId)->first();
+        $managerDepartment = $request->user()->department_id;
+
+        //Check if leave request is in behandeling
+        if($leaveRequest->status_id != 1){
+            return response()->json(
+                "Leave request is niet behandeling."
+            );
         }
 
         // Only allow a manager to review requests from their department
-        $leaveRequest = LeaveRequest::with(['status', 'leaveType'])->whereHas('user', function ($query) use ($manager) {
-            $query->where('department_id', $manager->department_id);
-        })->findOrFail($id);
-
+        if($user->department_id != $managerDepartment){
+            return response()->json(['message' => 'Niet correcte department'], 401);
+        }
+        
         // Prevent a manager from approving or rejecting their own request
         if ($leaveRequest->user_id === $manager->id) {
             return response()->json([
@@ -317,5 +329,76 @@ class LeaveRequestController extends Controller
                 'leaves' => $leaveRequest,
             ]);
         }
+    }
+
+    public function AcceptMultipleLeaveRequest(Request $request)
+    {
+        $leaveRequests = $request->leaveRequestIDs;
+        $manager = $request->user();
+
+        $accepted = [];
+        $failed = [];
+        
+        // Only allow a manager to review requests
+        if($manager->role_id != 2){
+            return response()->json(
+                "Not a manager"
+            );
+        }
+
+        foreach ($leaveRequests as $key => $value) {
+            $leaveRequest = LeaveRequest::where('id', $value)->firstOrFail();
+            $userId = $leaveRequest->user_id;
+            $user = DB::table('users')->where('id', $userId)->first();
+
+            //Check if leave request is in behandeling
+            if($leaveRequest->status_id != 1){
+                $failed[] = $leaveRequest;
+                continue;
+            }
+            // Only allow a manager to review requests from their department
+            if($user->department_id != $manager->department_id){
+                $failed[] = $leaveRequest;
+                continue;
+            }
+            // Prevent a manager from approving or rejecting their own request
+            if ($leaveRequest->user_id === $manager->id) {
+                $failed[] = $leaveRequest;
+                continue;
+            }
+
+            // Update
+            DB::transaction(function () use ($leaveRequest , $manager) {
+                $leaveRequest->update([
+                    'status_id' => 2,
+                    'rejection_reason' => null,
+                    'reviewed_by' => $manager->id,
+                    'reviewed_at' => now(),
+                ]);
+
+                $notificationType = NotificationType::where('name', "Goedgekeurd")->first();
+
+                Notification::create([
+                    'receiver_id' => $leaveRequest->user_id,
+                    'leave_request_id' => $leaveRequest->id,
+                    'notification_type_id' => $notificationType->id,
+                    'message' => 'Je verlofaanvraag is ' . strtolower("Goedgekeurd") . '.',
+                    'is_read' => false,
+                ]);
+
+                $year = \Carbon\Carbon::parse($leaveRequest->start_date)->year;
+                LeaveBalance::where('user_id', $leaveRequest->user_id)
+                    ->where('leave_type_id', $leaveRequest->leave_type_id)
+                    ->where('year', $year)
+                    ->decrement('days_per_year', $leaveRequest->number_of_days);
+            });
+
+            $accepted[] = $leaveRequest;
+        }
+
+        return response()->json([
+            "Accepted" => $accepted,
+            "Failed to accept" => $failed
+        ]);
     }
 }
