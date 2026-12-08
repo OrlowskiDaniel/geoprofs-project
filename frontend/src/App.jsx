@@ -263,7 +263,7 @@ export default function App() {
       ) : activePage === "#audit-trail" ? (
         <AuditTrail />
       ) : activePage === "#users" ? (
-        <UserManagement />
+        <UserManagement canCreateOfficeManager={currentUser.role === "Administrator"} />
       ) : null}
     </div>
   );

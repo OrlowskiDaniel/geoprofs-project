@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ROLE_LABELS, ROLES, hasValidRoles } from "./auth/roles";
-
+import CreateOfficeManagerForm from "./CreateOfficeManagerForm";
 const demoUsers = [
   {
     id: "user-1",
@@ -22,7 +22,7 @@ const demoUsers = [
   },
 ];
 
-export default function UserManagement() {
+export default function UserManagement({ canCreateOfficeManager }) {
   const [users, setUsers] = useState(demoUsers);
   const [editingId, setEditingId] = useState(null);
   const [selectedRoles, setSelectedRoles] = useState([]);
@@ -98,7 +98,7 @@ export default function UserManagement() {
           Demo users — changes apply only to this page and reset when
           you reload or navigate away.
         </p>
-
+{canCreateOfficeManager && <CreateOfficeManagerForm />}
         {message && (
           <p
             role="status"
