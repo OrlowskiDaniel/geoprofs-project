@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AdminCOntroller;
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LeaveTypeController;

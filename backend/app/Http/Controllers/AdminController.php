@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\UseCredit;
+use App\Models\UserCredit;
 use App\Models\User;
+use App\Models\LeaveBalance;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -17,23 +18,38 @@ class AdminController extends Controller
         $user = $request->user();
         $adminId = DB::table('roles')->where('name', 'Administrator')->first()->id;
 
-        if($user->role_id != $adminId){
+        if($user->role_id == $adminId){
             $validated = $request->validate([
                 'email' => 'required|email|unique:user_credits',
                 'password' => 'required|min:8|string',
+                'department' => 'required|exists:departments,name',
                 'role' => 'required|exists:roles,name',
                 'fname' => 'required|string',
-                'lname' => 'required|string'
+                'lname' => 'required|string',
+                'employment_day' => 'required|date'
             ]);
 
-            $createdUserCredit = UseCredit::create([
-                'email' => $request->user()->id,
-                'password_hash' => $pendingStatus->id,
+            $roleID = DB::table('roles')->where('name', $request->role)->first()->id;
+            $departmentID = DB::table('departments')->where('name', $request->department)->first()->id;
+
+            $createdUserCredit = UserCredit::create([
+                'email' => $request->email,
+                'password_hash' => Hash::make($request->password),
             ]);
 
-            $createdUser = User::create([
-                'user_id' => $request->user()->id,
-                'status_id' => $pendingStatus->id,
+            $userID = User::create([
+                'role_id' => $roleID,
+                'department_id' => $departmentID,
+                'user_credit_id' => $createdUserCredit->id,
+                'first_name' => $request->fname,
+                'last_name' => $request->lname,
+                'remarks' => "None",
+                'must_change_password' => 1,
+                'employment_start_date' => $request->employment_day
+            ]);
+
+            LeaveBalance::create([
+                'user_id' => $userID
             ]);
 
             return response()->json(['succesfully created user' => [
