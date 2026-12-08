@@ -333,6 +333,13 @@ class LeaveRequestController extends Controller
         $accepted = [];
         $failed = [];
         
+        // Only allow a manager to review requests
+        if($manager->role_id != 2){
+            return response()->json(
+                "Not a manager"
+            );
+        }
+
         foreach ($leaveRequests as $key => $value) {
             $leaveRequest = LeaveRequest::where('id', $value)->firstOrFail();
             $userId = $leaveRequest->user_id;
