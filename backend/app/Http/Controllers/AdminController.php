@@ -29,6 +29,10 @@ class AdminController extends Controller
                 'employment_day' => 'required|date'
             ]);
 
+            if($request->role == "Administrator"){
+                return response()->json("Cannot create a new admin", 403);
+            }
+
             $roleID = DB::table('roles')->where('name', $request->role)->first()->id;
             $departmentID = DB::table('departments')->where('name', $request->department)->first()->id;
 
