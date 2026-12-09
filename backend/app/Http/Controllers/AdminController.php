@@ -81,7 +81,7 @@ class AdminController extends Controller
             return response()->json(['succesfully created user' => [
                 'name'=> $request->fname,
                 'last name'=> $request->lname,
-                'role'=> $request->role_id
+                'role'=> $request->role
             ]]);
         }else {
             return response()->json(
