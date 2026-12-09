@@ -4,54 +4,122 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         mc:Ignorable="d"
-        Title="Reject request"
-        SizeToContent="WidthAndHeight"
+        Title="Reject leave request"
+        Width="500"
+        SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        MinWidth="420"
-        MinHeight="220">
+        Background="#F5F6F8">
 
-    <Border Padding="16" Background="White">
+    <Border Margin="16"
+            Padding="22"
+            Background="White"
+            BorderBrush="#E5E7EB"
+            BorderThickness="1"
+            CornerRadius="10">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <TextBlock Text="Reject request" FontSize="18" FontWeight="Bold" HorizontalAlignment="Center" />
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,18">
+                <Border Width="42"
+                        Height="42"
+                        Margin="0,0,12,0"
+                        Background="#F1F3F5"
+                        CornerRadius="8">
+                    <TextBlock Text="&#xE8D4;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="20"
+                               Foreground="#596579"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,4" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Reject leave request"
+                               FontSize="20"
+                               FontWeight="Bold"
+                               Foreground="#1B273B" />
+                    <TextBlock Text="Add a reason before rejecting this request."
+                               Margin="0,3,0,0"
+                               FontSize="13"
+                               Foreground="#63718A" />
+                </StackPanel>
+            </StackPanel>
 
-            <!-- details -->
-            <StackPanel Grid.Row="1" Margin="0,12,0,8">
-                <TextBlock Text="Employee:" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding EmployeeName}" Foreground="#333" />
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Start" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding StartDate, StringFormat=d}" />
+            <Border Grid.Row="1"
+                    Margin="0,0,0,18"
+                    Padding="14,12"
+                    Background="#F7F8FA"
+                    BorderBrush="#E8EAED"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="EMPLOYEE" FontSize="11" FontWeight="SemiBold" Foreground="#63718A" />
+                        <TextBlock Text="{Binding EmployeeName}" Margin="0,2,0,0" FontSize="14" FontWeight="SemiBold" Foreground="#26344A" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="End" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding EndDate, StringFormat=d}" />
-                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="START DATE" FontSize="11" FontWeight="SemiBold" Foreground="#63718A" />
+                            <TextBlock Text="{Binding StartDate, StringFormat={}{0:dd MMM yyyy}}" Margin="0,2,0,0" Foreground="#26344A" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="END DATE" FontSize="11" FontWeight="SemiBold" Foreground="#63718A" />
+                            <TextBlock Text="{Binding EndDate, StringFormat={}{0:dd MMM yyyy}}" Margin="0,2,0,0" Foreground="#26344A" />
+                        </StackPanel>
+                    </Grid>
                 </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="2" Margin="0,0,0,18">
+                <TextBlock Text="Rejection reason"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#26344A" />
+                <TextBox x:Name="ReasonTextBox"
+                         MinHeight="110"
+                         Margin="0,7,0,0"
+                         Padding="10"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         BorderBrush="#D9DEE7"
+                         BorderThickness="1"
+                         FontSize="14" />
             </StackPanel>
 
-            <!-- reason -->
-            <StackPanel Grid.Row="2">
-                <TextBlock Text="Reason (required)" FontWeight="SemiBold" />
-                <TextBox x:Name="ReasonTextBox" AcceptsReturn="True" Height="90" TextWrapping="Wrap" Margin="0,6,0,0" />
-            </StackPanel>
-
-            <!-- actions -->
-            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="Cancel" Width="84" Margin="0,0,8,0" Click="Cancel_Click" />
-                <Button Content="Reject" Width="100" Background="#E74C3C" Foreground="White" FontWeight="SemiBold" Click="Reject_Click" />
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Cancel"
+                        MinWidth="88"
+                        Margin="0,0,10,0"
+                        Padding="14,8"
+                        Background="#F4F5F7"
+                        Foreground="#344054"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Click="Cancel_Click" />
+                <Button Content="Reject request"
+                        MinWidth="124"
+                        Padding="14,8"
+                        Background="#C92D35"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontWeight="SemiBold"
+                        Cursor="Hand"
+                        Click="Reject_Click" />
             </StackPanel>
         </Grid>
     </Border>

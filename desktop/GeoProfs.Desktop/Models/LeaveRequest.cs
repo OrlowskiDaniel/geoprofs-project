@@ -9,6 +9,12 @@ namespace GeoProfs.Desktop.Models
     {
         public int Id { get; set; }
 
+        [JsonPropertyName("user_id")]
+        public int UserId { get; set; }
+
+        [JsonPropertyName("leave_type")]
+        public LeaveRequestType? LeaveType { get; set; }
+
         [JsonPropertyName("user")]
         public LeaveRequestUser? User { get; set; }
 
@@ -21,6 +27,7 @@ namespace GeoProfs.Desktop.Models
         [JsonPropertyName("end_date")]
         public DateTime EndDate { get; set; }
 
+        [JsonPropertyName("reason")]
         public string Reason { get; set; } = string.Empty;
 
         [JsonPropertyName("created_at")]
@@ -44,8 +51,24 @@ namespace GeoProfs.Desktop.Models
         }
 
         [JsonIgnore]
-        public string EmployeeName =>
-            User?.Name ?? "Unknown employee";
+        public string EmployeeName
+        {
+            get
+            {
+                if (!string.IsNullOrWhiteSpace(User?.Name))
+                    return User.Name;
+
+                var name = $"{User?.FirstName} {User?.LastName}".Trim();
+                if (!string.IsNullOrWhiteSpace(name))
+                    return name;
+
+                return UserId > 0 ? $"Employee #{UserId}" : "Unknown employee";
+            }
+        }
+
+        [JsonIgnore]
+        public string LeaveDescription =>
+            !string.IsNullOrWhiteSpace(LeaveType?.Name) ? LeaveType.Name : Reason;
 
         [JsonIgnore]
         public string Status =>
@@ -69,10 +92,23 @@ namespace GeoProfs.Desktop.Models
 
         public string Name { get; set; } = string.Empty;
 
+        [JsonPropertyName("first_name")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [JsonPropertyName("last_name")]
+        public string LastName { get; set; } = string.Empty;
+
         public string? Email { get; set; }
     }
 
     public class LeaveRequestStatus
+    {
+        public int Id { get; set; }
+
+        public string Name { get; set; } = string.Empty;
+    }
+
+    public class LeaveRequestType
     {
         public int Id { get; set; }
 

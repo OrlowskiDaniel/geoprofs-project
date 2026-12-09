@@ -77,7 +77,6 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- month title and navigation -->
@@ -98,6 +97,11 @@
                 <TextBlock Text="{Binding MonthTitle}"
                            FontSize="15"
                            Foreground="#6B7280"
+                           Margin="0,5,0,0"/>
+
+                <TextBlock Text="{Binding PlanningError}"
+                           Foreground="#B91C1C"
+                           TextWrapping="Wrap"
                            Margin="0,5,0,0"/>
             </StackPanel>
 
@@ -194,14 +198,20 @@
                                Foreground="#202938"/>
 
                             <TextBlock Text="{Binding EmployeeCount,
-                                       StringFormat={}{0} employees}"
+                                        StringFormat=Employees: {0}}"
                                FontSize="12"
                                FontWeight="SemiBold"
                                Foreground="#374151"
                                Margin="0,8,0,0"/>
 
+                            <TextBlock Text="{Binding TotalEmployeeCount,
+                                       StringFormat=Employees in department: {0}}"
+                               FontSize="11"
+                               Foreground="#6B7280"
+                               Margin="0,3,0,0"/>
+
                             <TextBlock Text="{Binding AbsentCount,
-                                       StringFormat={}{0} absent}"
+                                       StringFormat=Absent: {0}}"
                                FontSize="11"
                                Foreground="#6B7280"
                                Margin="0,3,0,0"/>
@@ -214,52 +224,6 @@
             </ItemsControl.ItemTemplate>
 
         </ItemsControl>
-
-        <Border Grid.Row="3"
-                Margin="0,15,0,0"
-                Padding="12"
-                Background="White"
-                BorderBrush="#D5D9E0"
-                BorderThickness="1"
-                CornerRadius="6">
-            <StackPanel>
-                <TextBlock Text="Monthly staffing summary"
-                           FontWeight="Bold"
-                           FontSize="15"
-                           Foreground="#202938"/>
-
-                <TextBlock Text="{Binding IsLoading,
-                                    StringFormat='Loading staffing data: {0}'}"
-                           Margin="0,5,0,0"
-                           Foreground="#6B7280"/>
-
-                <TextBlock Text="{Binding PlanningError}"
-                           Margin="0,5,0,0"
-                           Foreground="#B91C1C"
-                           TextWrapping="Wrap"/>
-
-                <WrapPanel DataContext="{Binding PlanningSummary}"
-                           Margin="0,8,0,0">
-                    <TextBlock Text="{Binding Department,
-                                                StringFormat='Department: {0}'}"
-                               Margin="0,0,20,0"/>
-                    <TextBlock Text="{Binding TotalEmployees,
-                                                StringFormat='Total employees: {0}'}"
-                               Margin="0,0,20,0"/>
-                    <TextBlock Text="{Binding Present,
-                                                StringFormat='Present: {0}'}"
-                               Margin="0,0,20,0"/>
-                    <TextBlock Text="{Binding Absent,
-                                                StringFormat='Absent: {0}'}"
-                               Margin="0,0,20,0"/>
-                    <TextBlock Text="{Binding MinimumPresence,
-                                                StringFormat='Minimum presence: {0}'}"
-                               Margin="0,0,20,0"/>
-                    <TextBlock Text="{Binding MinimumMet,
-                                                StringFormat='Minimum met: {0}'}"/>
-                </WrapPanel>
-            </StackPanel>
-        </Border>
 
     </Grid>
 

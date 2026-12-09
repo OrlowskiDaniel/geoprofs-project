@@ -35,6 +35,7 @@ namespace GeoProfs.Desktop.ViewModels
         }
 
         public bool HasUnreadNotifications => Notifications.Any(notification => notification.IsUnread);
+        public int UnreadCount => Notifications.Count(notification => notification.IsUnread);
 
         public ICommand LoadCommand { get; }
         public ICommand MarkAsReadCommand { get; }
@@ -121,6 +122,7 @@ namespace GeoProfs.Desktop.ViewModels
             }
 
             OnPropertyChanged(nameof(HasUnreadNotifications));
+            OnPropertyChanged(nameof(UnreadCount));
         }
 
         private void OnNotificationPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -128,6 +130,7 @@ namespace GeoProfs.Desktop.ViewModels
             if (e.PropertyName is nameof(Notification.IsRead) or nameof(Notification.IsUnread))
             {
                 OnPropertyChanged(nameof(HasUnreadNotifications));
+                OnPropertyChanged(nameof(UnreadCount));
             }
         }
     }
