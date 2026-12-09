@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\LeaveRequestController;
 use App\Http\Controllers\LeaveTypeController;
@@ -51,3 +52,8 @@ Route::middleware('auth:sanctum')->post(
 );
 
 Route::get('/departmentLeaves', [LeaveRequestController::class, 'acceptedLeaveRequest']);
+
+Route::middleware('auth:sanctum')->post(
+    '/create-user',
+    [AdminController::class, 'CreateUser']
+);
