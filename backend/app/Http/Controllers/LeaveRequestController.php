@@ -328,6 +328,13 @@ class LeaveRequestController extends Controller
     public function AcceptMultipleLeaveRequest(Request $request)
     {
         $leaveRequests = $request->leaveRequestIDs;
+
+        if(count($leaveRequests) <= 0){
+            return response()->json(
+                "Cannot process empty array", 411
+            );
+        }
+
         $manager = $request->user();
 
         $accepted = [];
