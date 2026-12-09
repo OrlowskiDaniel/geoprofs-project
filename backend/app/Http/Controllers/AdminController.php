@@ -19,7 +19,7 @@ class AdminController extends Controller
         $adminId = DB::table('roles')->where('name', 'Administrator')->first()->id;
 
         if($user->role_id == $adminId){
-            $validated = $request->validate([
+            $request->validate([
                 'email' => 'required|email|unique:user_credits',
                 'password' => 'required|min:8|string',
                 'department' => 'required|exists:departments,name',
@@ -49,12 +49,35 @@ class AdminController extends Controller
             ]);
 
             LeaveBalance::create([
-                'user_id' => $userID
+                'user_id' => $userID->id,
+                'leave_type_id' => 2,
+                'year' => 2026,
+                'days_per_year' => 30,
+            ]);
+            LeaveBalance::create([
+                'user_id' => $userID->id,
+                'leave_type_id' => 2,
+                'year' => 2027,
+                'days_per_year' => 30,
+            ]);
+
+            LeaveBalance::create([
+                'user_id' => $userID->id,
+                'leave_type_id' => 3,
+                'year' => 2026,
+                'days_per_year' => 3,
+            ]);
+            LeaveBalance::create([
+                'user_id' => $userID->id,
+                'leave_type_id' => 3,
+                'year' => 2027,
+                'days_per_year' => 3,
             ]);
 
             return response()->json(['succesfully created user' => [
                 'name'=> $request->fname,
-                'last name'=> $request->lname
+                'last name'=> $request->lname,
+                'role'=> $request->role_id
             ]]);
         }else {
             return response()->json(
