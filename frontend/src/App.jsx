@@ -7,16 +7,19 @@ import AuditTrail from "./AuditTrail";
 import LeaveOverview from "./LeaveOverview";
 import LeaveBalance from "./LeaveBalance";
 import DepartmentPlanning from "./DepartmentPlanning";
+import Notifications from "./Notifications";
 import { api } from "./api/client";
 
 const rolePermissions = {
   Werknemer: [
+    "viewNotifications",
     "requestLeave",
     "viewPersonalData",
     "viewLeaveBalance",
     "viewDepartmentPlanning",
   ],
   Manager: [
+    "viewNotifications",
     "requestLeave",
     "viewPersonalData",
     "viewLeaveBalance",
@@ -24,6 +27,7 @@ const rolePermissions = {
     "checkLeaveRequests",
   ],
   "Office Manager": [
+    "viewNotifications",
     "requestLeave",
     "viewPersonalData",
     "viewLeaveBalance",
@@ -33,6 +37,7 @@ const rolePermissions = {
     "viewLeaveOverview",
   ],
   Administrator: [
+    "viewNotifications",
     "requestLeave",
     "viewPersonalData",
     "viewLeaveBalance",
@@ -58,6 +63,11 @@ const navigation = [
     label: "Request leave",
     href: "#request-leave",
     permission: "requestLeave",
+  },
+  {
+    label: "Notifications",
+    href: "#notifications",
+    permission: "viewNotifications",
   },
   {
     label: "My leave balance",
@@ -250,6 +260,8 @@ export default function App() {
             </p>
           </div>
         </main>
+      ) : activePage === "#notifications" ? (
+        <Notifications />
       ) : activePage === "#personal-data" ? (
         <PersonalData />
       ) : activePage === "#request-leave" ? (

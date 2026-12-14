@@ -66,6 +66,11 @@ export const api = {
   getDepartmentPlanning: () =>
     request("/departmentLeaves"),
 
+  getNotifications: () =>
+    request("/notifications"),
+
+  markNotificationRead: (id) =>
+    request(`/notifications/${id}/read`, { method: "PUT" }),
   getMe: () =>
     request("/me"),
 };
