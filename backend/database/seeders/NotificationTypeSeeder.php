@@ -14,5 +14,6 @@ class NotificationTypeSeeder extends Seeder
         DB::table('notification_types')->insert(['name' => 'Onvoorziene afwezigheid Ziekmelding']);
         DB::table('notification_types')->insert(['name' => 'Onvoorziene afwezigheid Verlofaanvraag']);
         DB::table('notification_types')->insert(['name' => 'Onvoorziene afwezigheid Persoonlijke dag']);
+        DB::table('notification_types')->insert(['name' => 'Herinnering']);
     }
 }
