@@ -28,13 +28,16 @@ class UserController extends Controller
 
     public function show(Request $request, int $id)
     {
-        $user = User::where('id', $id)->firstOrFail();
-
         $token = $request->bearerToken();
         $accessToken = PersonalAccessToken::findToken($token);
         
         if (!$accessToken) {
             return response()->json(['message' => 'Invalid token'], 401);
+        }
+
+        $user = User::where('id', $id)->first();
+        if(!$user){
+            return response()->json(['message' => 'User not found'], 404);
         }
 
         //Check if the user viewing the acount is the owner
@@ -58,8 +61,7 @@ class UserController extends Controller
             $isOfficeManager = false;
         }
 
-        $vacationDays = $user->getLeaveBalances()->where('leave_type_id', 1)->first();
-        $sickDays = $user->getLeaveBalances()->where('leave_type_id', 2)->first();
+        $verlofaanvraag = $user->getLeaveBalances()->where('leave_type_id', 2)->first();
         $personalDays = $user->getLeaveBalances()->where('leave_type_id', 3)->first();
 
         if($ownerOfAcount){
@@ -69,8 +71,7 @@ class UserController extends Controller
                 'lastName'=> $user->last_name,
                 'department'=> $user->department_id,
                 'employmentDate'=> $user->employment_start_date,
-                'vacationDays'=> $vacationDays->days_per_year,
-                'sickDays'=> $sickDays->days_per_year,
+                'verlofaanvraag'=> $verlofaanvraag->days_per_year,
                 'personalDays'=> $personalDays->days_per_year,
                 'isOwner'=> $ownerOfAcount,
             ]]);
@@ -81,8 +82,7 @@ class UserController extends Controller
                 'lastName'=> $user->last_name,
                 'department'=> $user->department_id,
                 'employmentDate'=> $user->employment_start_date,
-                'vacationDays'=> $vacationDays->days_per_year,
-                'sickDays'=> $sickDays->days_per_year,
+                'verlofaanvraag'=> $verlofaanvraag->days_per_year,
                 'personalDays'=> $personalDays->days_per_year,
                 'isOwner'=> $ownerOfAcount,
             ]]);
@@ -93,8 +93,7 @@ class UserController extends Controller
                 'lastName'=> $user->last_name,
                 'department'=> $user->department_id,
                 'employmentDate'=> $user->employment_start_date,
-                'vacationDays'=> $vacationDays->days_per_year,
-                'sickDays'=> $sickDays->days_per_year,
+                'verlofaanvraag'=> $verlofaanvraag->days_per_year,
                 'personalDays'=> $personalDays->days_per_year,
                 'isOwner'=> $ownerOfAcount,
             ]]);
