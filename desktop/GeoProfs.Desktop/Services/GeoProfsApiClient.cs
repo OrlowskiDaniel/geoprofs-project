@@ -323,7 +323,7 @@ namespace GeoProfs.Desktop.Services
             using var request = new HttpRequestMessage(HttpMethod.Get, query);
 
             // Tell server which types this client accepts
-            // The 'format' query parameter is what actually picks the output these headers just keep the server from rejecting the request (406 Not Acceptable)
+            // The format query parameter is what actually picks the output these headers just keep the server from rejecting the request (406 Not Acceptable)
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/xml"));
 
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/csv"));
@@ -337,8 +337,7 @@ namespace GeoProfs.Desktop.Services
             // Read the body as raw bytes so any format (text or binary) comes back unchanged
             var content = await response.Content.ReadAsByteArrayAsync();
 
-            // Take the server suggested file name from the Content-Disposition header
-            // Use FileNameStar (filename*=, supports non-ASCII names) first then the plain FileName
+            // use the more capable filename value if available otherwise use the older one
             string? fileName = response.Content.Headers.ContentDisposition?.FileNameStar ?? response.Content.Headers.ContentDisposition?.FileName;
 
             if (!string.IsNullOrWhiteSpace(fileName))
