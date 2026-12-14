@@ -36,9 +36,14 @@ namespace GeoProfs.Desktop.Services
         // GET /api/manager/planning?date=...&date_end=...
         Task<StaffingPlanningResponse> GetPlanningAsync(DateTime date, DateTime? dateEnd = null);
 
+        // GET /api/manager/notifications
         Task<List<Notification>> GetManagerNotificationsAsync();
 
+        // POST /api/manager/notifications/{id}/read
         Task<Notification> MarkNotificationAsReadAsync(int id);
+
+        // GET /api/manager/export?format=...&period=...
+        Task<(byte[] Content, string? FileName)> ExportManagerDataAsync(string format, string period);
 
     }
 }

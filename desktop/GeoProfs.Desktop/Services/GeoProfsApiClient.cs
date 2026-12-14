@@ -1,6 +1,7 @@
 using GeoProfs.Desktop.Models;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -8,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Xps;
+
 
 namespace GeoProfs.Desktop.Services
 {
@@ -302,6 +304,48 @@ namespace GeoProfs.Desktop.Services
                 (int)response.StatusCode,
                 body?.Errors
             );
+        }
+
+        public async Task<(byte[] Content, string? FileName)> ExportManagerDataAsync(string format, string period)
+        {
+            // Input validation
+            if (format is not ("csv" or "json" or "xml"))
+                throw new ArgumentOutOfRangeException(nameof(format), "Format must be csv, json or xml.");
+
+            if (period is not ("month" or "year"))
+                throw new ArgumentOutOfRangeException(nameof(period), "Period must be month or year.");
+
+            // Build the relative URL
+            // Values are URL-encoded so they are always safe in the query string
+            var query = $"manager/export?format={Uri.EscapeDataString(format)}&period={Uri.EscapeDataString(period)}";
+
+            // 'using' disposes the request once the method finishes
+            using var request = new HttpRequestMessage(HttpMethod.Get, query);
+
+            // Tell server which types this client accepts
+            // The format query parameter is what actually picks the output these headers just keep the server from rejecting the request (406 Not Acceptable)
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/xml"));
+
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/csv"));
+
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            // Send the request EnsureSuccessAsync throws if the status code is not a success
+            using var response = await _http.SendAsync(request);
+            await EnsureSuccessAsync(response);
+
+            // Read the body as raw bytes so any format (text or binary) comes back unchanged
+            var content = await response.Content.ReadAsByteArrayAsync();
+
+            // use the more capable filename value if available otherwise use the older one
+            string? fileName = response.Content.Headers.ContentDisposition?.FileNameStar ?? response.Content.Headers.ContentDisposition?.FileName;
+
+            if (!string.IsNullOrWhiteSpace(fileName))
+                // Remove the surrounding quotes then keep only the file name part
+                // This drops any directory parts so a value like "../../x.csv" can't point outside the target folder
+                fileName = Path.GetFileName(fileName.Trim('"'));
+
+            return (content, fileName);
         }
 
         private class ApiErrorBody

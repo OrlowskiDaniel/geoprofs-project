@@ -146,7 +146,7 @@
 
                     <!-- Export -->
                     <RadioButton Style="{StaticResource TeamsNavButton}" GroupName="Nav"
-                                 Command="{Binding NavigateCommand}" CommandParameter="Export">
+                                 Command="{Binding ExportCommand}">
                         <StackPanel HorizontalAlignment="Center">
                             <TextBlock Text="&#xEDE1;" FontFamily="Segoe MDL2 Assets" FontSize="20" HorizontalAlignment="Center" Margin="0,0,0,4"/>
                             <TextBlock Text="Export" FontSize="11"/>

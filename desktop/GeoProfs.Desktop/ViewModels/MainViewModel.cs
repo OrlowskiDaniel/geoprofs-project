@@ -2,6 +2,8 @@ using GeoProfs.Desktop.Common;
 using GeoProfs.Desktop.Models;
 using GeoProfs.Desktop.Services;
 using System.Windows.Input;
+using GeoProfs.Desktop.Views;
+using System.Windows;
 
 namespace GeoProfs.Desktop.ViewModels
 {
@@ -29,6 +31,8 @@ namespace GeoProfs.Desktop.ViewModels
         
         public ICommand NavigateCommand { get; }
 
+        public ICommand ExportCommand { get; }
+
         public MainViewModel(IGeoProfsApiClient apiClient)
         {
             _apiClient = apiClient;
@@ -38,6 +42,8 @@ namespace GeoProfs.Desktop.ViewModels
 
             // Pass the parameter (obj) directly to the Navigate method
             NavigateCommand = new RelayCommand(obj => Navigate(obj as string));
+
+            ExportCommand = new RelayCommand(_ => OpenExportDialog());
 
             // Default startup view
             Navigate("Requests");
@@ -74,6 +80,14 @@ namespace GeoProfs.Desktop.ViewModels
                     CurrentView = null; // Shows placeholder text in MainWindow for unbuilt views
                     break;
             }
+        }
+
+        private void OpenExportDialog()
+        {
+            var dialog = new ExportDialog(_apiClient);
+            if (Application.Current?.MainWindow is { } owner)
+                dialog.Owner = owner;
+            dialog.ShowDialog();
         }
     }
 }
