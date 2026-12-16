@@ -57,3 +57,8 @@ Route::middleware('auth:sanctum')->post(
     '/create-user',
     [AdminController::class, 'CreateUser']
 );
+
+Route::middleware('auth:sanctum')->post(
+    '/create-department',
+    [AdminController::class, 'CreateDepartment']
+);
