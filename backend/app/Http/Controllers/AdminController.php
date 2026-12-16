@@ -12,7 +12,6 @@ use Illuminate\Validation\ValidationException;
 
 class AdminController extends Controller
 {
-    
     public function CreateUser(Request $request)
     {
         $user = $request->user();
@@ -83,6 +82,24 @@ class AdminController extends Controller
                 'last name'=> $request->lname,
                 'role'=> $request->role
             ]]);
+        }else {
+            return response()->json(
+                "youre not a admin", 401
+            );
+        }
+    }
+
+    public function CreateDepartment(Request $request)
+    {
+        $user = $request->user();
+        $adminId = DB::table('roles')->where('name', 'Administrator')->first()->id;
+
+        if($user->role_id == $adminId){
+            $request->validate([
+                'departmentName' => 'required|unique:departments,name',
+                'minimumPresence' => 'required'
+            ]);
+
         }else {
             return response()->json(
                 "youre not a admin", 401
