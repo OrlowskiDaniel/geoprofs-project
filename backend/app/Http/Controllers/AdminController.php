@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\UserCredit;
 use App\Models\User;
 use App\Models\LeaveBalance;
+use App\Models\Departments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -19,7 +20,7 @@ class AdminController extends Controller
 
         if($user->role_id == $adminId){
             $request->validate([
-                'email' => 'required|email|unique:user_credits',
+                'email' => 'required|email|unique:user_credits',  
                 'password' => 'required|min:8|string',
                 'department' => 'required|exists:departments,name',
                 'role' => 'required|exists:roles,name',
@@ -97,9 +98,17 @@ class AdminController extends Controller
         if($user->role_id == $adminId){
             $request->validate([
                 'departmentName' => 'required|unique:departments,name',
-                'minimumPresence' => 'required'
+                'minimum_presence' => 'required'
             ]);
 
+            Departments::create([
+                'name' => $request->departmentName,
+                'minimum_presence' => $request->minimum_presence,
+            ]);
+
+            return response()->json(['succesfully created department' => [
+                'name'=> $request->departmentName,
+            ]]);
         }else {
             return response()->json(
                 "youre not a admin", 401
