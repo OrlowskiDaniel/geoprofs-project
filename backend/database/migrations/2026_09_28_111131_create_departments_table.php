@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
             $table->foreignId('manager_id')->nullable();
+            $table->foreignId('current_manager_id')->nullable();
+            $table->integer('minimum_presence')->default(1);
             $table->string('name')->unique();
             $table->timestamps();
         });
