@@ -6,13 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 class UserCredit extends Model
 {
     protected $table = 'user_credits';
+    protected $fillable = ['email', 'password_hash'];
 
-    protected $fillable = [
-        'email',
-        'password_hash'
-    ];
-
-    protected $hidden = [
-        'password_hash',
-    ];
+    protected $hidden = ['password_hash'];
 }
